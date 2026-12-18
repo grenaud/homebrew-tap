@@ -42,12 +42,6 @@ class Gargammel < Formula
     # gzstream/ is on the include path: its "version" file would shadow the C++ <version> header
     mv "libgab/gzstream/version", "libgab/gzstream/version.txt"
 
-    # std::ptr_fun was removed in C++17, which Apple's clang uses by default
-    inreplace "libgab/libgab.h" do |f|
-      f.gsub! "not1(ptr_fun<int, int>(isspace))", "[](int c) { return !isspace(c); }"
-      f.gsub! "not1(std::ptr_fun<int, int>(isspace))", "[](int c) { return !isspace(c); }"
-    end
-
     # the layout the Makefiles expect: bamtools/src and bamtools/build/src/libbamtools.a
     mkdir_p "bamtools/build/src"
     ln_s bt/"include/bamtools", "bamtools/src"

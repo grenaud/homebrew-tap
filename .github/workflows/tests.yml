@@ -38,9 +38,11 @@ jobs:
       - name: Build and test every formula (push or manual run)
         if: github.event_name != 'pull_request'
         run: |
+          fail=0
           for f in Formula/*.rb; do
             name=$(basename "$f" .rb)
-            brew install --build-from-source --verbose "grenaud/tap/$name" || exit 1
-            brew test "grenaud/tap/$name" || exit 1
+            brew install --build-from-source --verbose "grenaud/tap/$name" || { fail=1; continue; }
+            brew test "grenaud/tap/$name" || fail=1
             brew audit --strict --online "grenaud/tap/$name" || true
           done
+          exit $fail
