@@ -1,7 +1,7 @@
 # Homebrew tap for grenaud's tools
 
 Formulae for ancient-DNA and population-genetics software from
-[github.com/grenaud](https://github.com/grenaud), for macOS (Intel and Apple Silicon) and Linux.
+[github.com/grenaud](https://github.com/grenaud), for macOS and Linux.
 
 ```
 brew tap grenaud/tap
@@ -16,8 +16,8 @@ or in one step: `brew install grenaud/tap/gargammel`.
 | `rohan` | runs of homozygosity and heterozygosity from low-coverage genomes | [grenaud/ROHan](https://github.com/grenaud/ROHan) |
 | `leehom` | Bayesian reconstruction and adapter trimming of ancient DNA reads | [grenaud/leeHom](https://github.com/grenaud/leeHom) |
 
-The formulae build from the tagged release tarballs. Every change is built and tested on macOS (Intel and Apple Silicon)
-and Linux by GitHub Actions.
+The formulae build from the tagged release tarballs. Every change is built and tested on Apple Silicon macOS and on Linux
+by GitHub Actions. Intel Macs are not covered by the tests (the GitHub Intel runner hangs in Homebrew's tap check).
 
 The same tools are also on [Bioconda](https://bioconda.github.io) and, for Ubuntu, in
 [Launchpad PPAs](https://launchpad.net/~grenaud). See the README of each tool for how to cite it.
