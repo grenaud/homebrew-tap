@@ -18,7 +18,7 @@ class Gargammel < Formula
 
     # honor CXX and AR, add <stddef.h>; the paths in the patch start at libgab/
     patch :p2 do
-      url "https://raw.githubusercontent.com/grenaud/homebrew-tap/master/patches/gargammel/libgab-makefiles.patch"
+      url "https://raw.githubusercontent.com/grenaud/homebrew-tap/46395ca7e51371a97e5eea959ad5f3f3fbb93b2b/patches/gargammel/libgab-makefiles.patch"
       sha256 "604cdf408ebf60bae5b3d61a6e53bd16c480c4b3f0d36945227f1e3a47ac85af"
     end
   end
@@ -72,7 +72,7 @@ class Gargammel < Formula
     libexec_src.install "src/makeTrustedBed.py"
     bin.install_symlink libexec_src/"makeTrustedBed.py"
 
-    inreplace "gargammel.pl", %r{^#!.*perl.*$}, "#!/usr/bin/env perl"
+    inreplace "gargammel.pl", /^#!.*perl.*$/, "#!/usr/bin/env perl"
     (libexec/"gargammel").install "gargammel.pl"
     bin.install_symlink libexec/"gargammel/gargammel.pl" => "gargammel"
     bin.install_symlink libexec/"gargammel/gargammel.pl"
@@ -92,7 +92,7 @@ class Gargammel < Formula
     rng = Random.new(1)
     seq = Array.new(2000) { "ACGT"[rng.rand(4)] }.join.scan(/.{1,60}/).join("\n")
     (testpath/"in/endo/g.fa").write ">g\n#{seq}\n"
-    system Formula["samtools"].opt_bin/"samtools", "faidx", "in/endo/g.fa"
+    system formula_opt_bin("samtools")/"samtools", "faidx", "in/endo/g.fa"
     system bin/"gargammel", "--comp", "0,0,1", "-n", "200", "-l", "35", "--seed", "7",
            "-o", "out", "in"
     assert_path_exists "out_s1.fq.gz"

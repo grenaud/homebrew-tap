@@ -58,14 +58,14 @@ class Rohan < Formula
     cxxflags = %W[
       -Wall -O3
       -I../lib/libgab -I../lib/libgab/gzstream -I../lib/samtools
-      -I#{htslib.opt_include} -I#{Formula["libharu"].opt_include} -I#{Formula["gsl"].opt_include}
+      -I#{htslib.opt_include} -I#{formula_opt_include("libharu")} -I#{formula_opt_include("gsl")}
       -c
     ]
     cd "src" do
       system "make", "CXX=#{ENV.cxx} -std=c++11", "CXXFLAGS=#{cxxflags.join(" ")}", *objs
       system ENV.cxx, "-o", "rohan", *objs,
              "../lib/libgab/libgab.a", "../lib/libgab/gzstream/libgzstream.a", "../lib/samtools/libst.a",
-             "-L#{htslib.opt_lib}", "-L#{Formula["libharu"].opt_lib}", "-L#{Formula["gsl"].opt_lib}",
+             "-L#{htslib.opt_lib}", "-L#{formula_opt_lib("libharu")}", "-L#{formula_opt_lib("gsl")}",
              "-lhpdf", "-lhts", "-lgsl", "-lgslcblas", "-lz", "-lpthread"
     end
 
