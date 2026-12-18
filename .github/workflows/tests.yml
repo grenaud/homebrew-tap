@@ -1,0 +1,45 @@
+name: brew test-bot
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-bot:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Cache Homebrew Bundler RubyGems
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.set-up-homebrew.outputs.gems-path }}
+          key: ${{ runner.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: ${{ runner.os }}-rubygems-
+
+      - run: brew test-bot --only-cleanup-before
+
+      - run: brew test-bot --only-setup
+
+      - run: brew test-bot --only-tap-syntax
+
+      - run: brew test-bot --only-formulae --root-url=https://ghcr.io/v2/grenaud/tap
+        if: github.event_name == 'pull_request'
+
+      - name: Build and test every formula (push or manual run)
+        if: github.event_name != 'pull_request'
+        run: |
+          for f in Formula/*.rb; do
+            name=$(basename "$f" .rb)
+            brew install --build-from-source --verbose "grenaud/tap/$name" || exit 1
+            brew test "grenaud/tap/$name" || exit 1
+            brew audit --strict --online "grenaud/tap/$name" || true
+          done
