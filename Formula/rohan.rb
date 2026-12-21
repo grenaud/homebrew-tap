@@ -1,8 +1,8 @@
 class Rohan < Formula
   desc "Joint estimates of heterozygosity and runs of homozygosity"
   homepage "https://grenaud.github.io/ROHan/"
-  url "https://github.com/grenaud/ROHan/archive/refs/tags/v1.0.9.tar.gz"
-  sha256 "d8a278b1890c74130c2c5244297643f11140cac3380bd7149e1f611eaeaa193a"
+  url "https://github.com/grenaud/ROHan/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "277a0892823f4a4bc0a2756850eac9f165320e709081a31224fbe26c3824084c"
   license "GPL-3.0-only"
 
   depends_on "gsl"
@@ -10,6 +10,9 @@ class Rohan < Formula
   depends_on "libharu"
 
   uses_from_macos "zlib"
+
+  # only the test: it sorts and indexes a small simulated BAM file
+  depends_on "samtools" => :test
 
   # rohan compiles against samtools' bedidx.c and headers (libst.a), which the
   # samtools formula does not install. Keep this at the version of htslib.
@@ -53,8 +56,9 @@ class Rohan < Formula
 
     # The objects of src/Makefile's ../bin/rohan target, through its pattern rule;
     # the link is done here, against the shared htslib, libharu and GSL.
-    objs = %w[rohan.o PdfWriter.o Hmm.o HmmState.o DataChunk.o DataToWrite.o GenoResults.o
-              PositionResult.o miscfunc.o GenomicWindows.o GenomicRange.o]
+    objs = %w[rohan.o PdfWriter.o Hmm.o HmmState.o HmmLikelihood.o RohMuEstimator.o HetRateMLE.o
+              DataChunk.o DataToWrite.o GenoResults.o PositionResult.o miscfunc.o
+              GenomicWindows.o GenomicRange.o]
     cxxflags = %W[
       -Wall -O3
       -I../lib/libgab -I../lib/libgab/gzstream -I../lib/samtools
@@ -88,5 +92,38 @@ class Rohan < Formula
     assert_match "co-estimates heterozygosity", output
     assert_match "share/rohan/deaminationProfile/none.prof", output
     assert_path_exists pkgshare/"preComputated/coverageprior/correctionCov_8.bin"
+
+    # A short run on a small simulated diploid chromosome (200 kb, one heterozygous site
+    # per kb, about 6X), which also reads the pre-computed coverage priors. The simulated
+    # heterozygosity is 0.001.
+    rng = Random.new(7)
+    len = 200_000
+    ref = Array.new(len) { "ACGT"[rng.rand(4)] }
+    alt = ref.dup
+    (499...len).step(1000) do |i|
+      alt[i] = ("ACGT".chars - [ref[i]]).sample(random: rng)
+    end
+    ref = ref.join
+    alt = alt.join
+    (testpath/"ref.fa").write(">chrT\n#{ref.scan(/.{1,60}/).join("\n")}\n")
+    sam = ["@HD\tVN:1.6\tSO:unsorted", "@SQ\tSN:chrT\tLN:#{len}", "@RG\tID:rg1\tSM:tiny"]
+    12_000.times do |n|
+      start = rng.rand(len - 100)
+      seq = (rng.rand < 0.5 ? ref : alt)[start, 100]
+      sam << ["r#{n + 1}", 0, "chrT", start + 1, 60, "100M", "*", 0, 0, seq, "I" * 100, "RG:Z:rg1"].join("\t")
+    end
+    (testpath/"reads.sam").write("#{sam.join("\n")}\n")
+    samtools = formula_opt_bin("samtools")/"samtools"
+    system samtools, "sort", "-o", "reads.bam", "reads.sam"
+    system samtools, "index", "reads.bam"
+    system samtools, "faidx", "ref.fa"
+    (testpath/"autosomes.txt").write("chrT\n")
+    system bin/"rohan", "--size", "100000", "--chains", "1000", "--seed", "42",
+           "--auto", "autosomes.txt", "-t", "2", "-o", "tiny", "ref.fa", "reads.bam"
+    summary = (testpath/"tiny.summary.txt").read
+    theta = summary[/^Genome-wide theta outside ROH:\t([0-9.e-]+)/, 1].to_f
+    assert_operator theta, :>, 0.0005
+    assert_operator theta, :<, 0.002
+    assert_path_exists "tiny.hEst.gz"
   end
 end
