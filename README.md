@@ -15,6 +15,7 @@ or in one step: `brew install grenaud/tap/gargammel`.
 | `gargammel` | simulates ancient DNA fragments, damage and contamination | [grenaud/gargammel](https://github.com/grenaud/gargammel) |
 | `rohan` | runs of homozygosity and heterozygosity from low-coverage genomes | [grenaud/ROHan](https://github.com/grenaud/ROHan) |
 | `leehom` | Bayesian reconstruction and adapter trimming of ancient DNA reads | [grenaud/leeHom](https://github.com/grenaud/leeHom) |
+| `pandia` | rotates and reverse-complements circular genomes (mitogenomes, plasmids) before alignment | [grenaud/pandia](https://github.com/grenaud/pandia) |
 
 The formulae build from the tagged release tarballs. Every change is built and tested on Apple Silicon macOS and on Linux
 by GitHub Actions. Intel Macs are not covered by the tests (the GitHub Intel runner hangs in Homebrew's tap check).
