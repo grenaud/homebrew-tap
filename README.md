@@ -15,6 +15,8 @@ or in one step: `brew install grenaud/tap/gargammel`.
 | `gargammel` | simulates ancient DNA fragments, damage and contamination | [grenaud/gargammel](https://github.com/grenaud/gargammel) |
 | `rohan` | runs of homozygosity and heterozygosity from low-coverage genomes | [grenaud/ROHan](https://github.com/grenaud/ROHan) |
 | `leehom` | Bayesian reconstruction and adapter trimming of ancient DNA reads | [grenaud/leeHom](https://github.com/grenaud/leeHom) |
+| `insertsize` | fragment-length (insert size) distributions from BAM, SAM and CRAM files | [grenaud/insertsize](https://github.com/grenaud/insertsize) |
+| `cinch` | predicts the ctDNA fraction of cell-free DNA from fragment lengths (needs `insertsize`) | [grenaud/cinch](https://github.com/grenaud/cinch) |
 | `pandia` | rotates and reverse-complements circular genomes (mitogenomes, plasmids) before alignment | [grenaud/pandia](https://github.com/grenaud/pandia) |
 
 The formulae build from the tagged release tarballs. Every change is built and tested on Apple Silicon macOS and on Linux
