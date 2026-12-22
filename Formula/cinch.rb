@@ -7,11 +7,11 @@ class Cinch < Formula
   sha256 "03b84d507bb05b013d816c61b7932176b8dce0e3d06db028c7a3fd2cf18b744b"
   license "MIT"
 
+  depends_on "insertsize"
   depends_on "numpy"
   depends_on "python@3.14"
   depends_on "samtools"
   depends_on "scipy"
-  depends_on "insertsize"
 
   resource "cloudpickle" do
     url "https://files.pythonhosted.org/packages/59/df/0bf7ef6c2534c140bb4c3d787e1557542e50a96b393659efaa4f39f9a45a/cloudpickle-3.1.3.tar.gz"
@@ -34,12 +34,11 @@ class Cinch < Formula
   end
 
   def install
-    python3 = "python3.14"
-    venv = virtualenv_create(libexec, python3)
+    venv = virtualenv_create(libexec, "python3")
     # numpy and scipy are Homebrew's; make them visible in the virtual environment
-    site_packages = Language::Python.site_packages(python3)
+    site_packages = Language::Python.site_packages("python3")
     %w[numpy scipy].each do |name|
-      (libexec/site_packages/"homebrew-#{name}.pth").write Formula[name].opt_libexec/site_packages
+      (libexec/site_packages/"homebrew-#{name}.pth").write formula_opt_libexec(name)/site_packages
     end
     # scikit-learn has no Homebrew formula. It and its pure-Python dependencies are built from
     # their sdists with pip's build isolation, which fetches the build tools (Cython, meson-python)
@@ -58,6 +57,6 @@ class Cinch < Formula
     system bin/"cinch", "predict", "--help"
     # insize (insertsize) reads the alignments; check that cinch finds it and the libraries import
     system libexec/"bin/python", "-c", "import sklearn.decomposition, scipy, numpy, cinch.model"
-    assert_match "BAM file", shell_output("#{Formula["insertsize"].opt_bin}/insize 2>&1 || true")
+    assert_match "BAM file", shell_output("#{formula_opt_bin("insertsize")}/insize 2>&1 || true")
   end
 end

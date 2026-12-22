@@ -5,8 +5,8 @@ class Insertsize < Formula
   sha256 "6a854f90035adceae6de378ed88cbfc455fe9a6a485acd8367633485e019d32d"
   license "GPL-3.0-or-later"
 
-  depends_on "htslib"
   depends_on "samtools" => :test
+  depends_on "htslib"
   uses_from_macos "zlib"
 
   # libgab (GPL-3.0) and its gzstream (LGPL-2.1), compiled into the binary as the Ubuntu package does
@@ -20,7 +20,7 @@ class Insertsize < Formula
     # gzstream/ is on the include path: its "version" file would shadow the C++ <version> header
     mv "lib/libgab/gzstream/version", "lib/libgab/gzstream/version.txt"
 
-    cxx = [ENV.cxx, "-std=c++11", "-O2", "-I#{Formula["htslib"].opt_include}"]
+    cxx = [ENV.cxx, "-std=c++11", "-O2", "-I#{formula_opt_include("htslib")}"]
     cd "lib/libgab" do
       %w[libgab FastQObj FastQParser PutProgramInHeaderHTS].each do |f|
         system(*cxx, "-I.", "-Igzstream", "-c", "#{f}.cpp", "-o", "#{f}.o")
@@ -32,7 +32,7 @@ class Insertsize < Formula
     cd "src" do
       system(*cxx, "-I../lib/libgab", "-I../lib/libgab/gzstream", "-c", "insize.cpp", "-o", "insize.o")
       system ENV.cxx, "-o", "insize", "insize.o", "../lib/libgab/libgab-brew.a",
-             "-L#{Formula["htslib"].opt_lib}", "-lhts", "-lz", "-lpthread", "-lm"
+             "-L#{formula_opt_lib("htslib")}", "-lhts", "-lz", "-lpthread", "-lm"
     end
 
     bin.install "src/insize"
@@ -45,7 +45,7 @@ class Insertsize < Formula
     # the upstream regression tests: ten checks of insize's output on test.sam, converted to BAM
     cp_r pkgshare/"test", testpath
     ENV["INSIZE"] = bin/"insize"
-    ENV["SAMTOOLS"] = Formula["samtools"].opt_bin/"samtools"
+    ENV["SAMTOOLS"] = formula_opt_bin("samtools")/"samtools"
     system "bash", "test/run_tests.sh"
   end
 end

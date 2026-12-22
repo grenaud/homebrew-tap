@@ -5,14 +5,14 @@ class Rohan < Formula
   sha256 "277a0892823f4a4bc0a2756850eac9f165320e709081a31224fbe26c3824084c"
   license "GPL-3.0-only"
 
+  # only the test: it sorts and indexes a small simulated BAM file
+  depends_on "samtools" => :test
   depends_on "gsl"
   depends_on "htslib"
   depends_on "libharu"
 
   uses_from_macos "zlib"
 
-  # only the test: it sorts and indexes a small simulated BAM file
-  depends_on "samtools" => :test
 
   # rohan compiles against samtools' bedidx.c and headers (libst.a), which the
   # samtools formula does not install. Keep this at the version of htslib.
@@ -105,12 +105,15 @@ class Rohan < Formula
     end
     ref = ref.join
     alt = alt.join
-    (testpath/"ref.fa").write(">chrT\n#{ref.scan(/.{1,60}/).join("\n")}\n")
+    wrapped = ref.scan(/.{1,60}/).join("\n")
+    (testpath/"ref.fa").write(">chrT\n#{wrapped}\n")
     sam = ["@HD\tVN:1.6\tSO:unsorted", "@SQ\tSN:chrT\tLN:#{len}", "@RG\tID:rg1\tSM:tiny"]
     12_000.times do |n|
       start = rng.rand(len - 100)
-      seq = (rng.rand < 0.5 ? ref : alt)[start, 100]
-      sam << ["r#{n + 1}", 0, "chrT", start + 1, 60, "100M", "*", 0, 0, seq, "I" * 100, "RG:Z:rg1"].join("\t")
+      source = rng.rand < 0.5 ? ref : alt
+      seq = source[start, 100]
+      read_id = n + 1
+      sam << ["r#{read_id}", 0, "chrT", start + 1, 60, "100M", "*", 0, 0, seq, "I" * 100, "RG:Z:rg1"].join("\t")
     end
     (testpath/"reads.sam").write("#{sam.join("\n")}\n")
     samtools = formula_opt_bin("samtools")/"samtools"
