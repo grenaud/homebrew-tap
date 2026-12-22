@@ -13,6 +13,11 @@ class Cinch < Formula
   depends_on "scipy"
   depends_on "insertsize"
 
+  resource "cloudpickle" do
+    url "https://files.pythonhosted.org/packages/59/df/0bf7ef6c2534c140bb4c3d787e1557542e50a96b393659efaa4f39f9a45a/cloudpickle-3.1.3.tar.gz"
+    sha256 "cbe9fde14429a5db009ea05ce94e5182cf998c97b96918d50c10f73f9c2f4f33"
+  end
+
   resource "joblib" do
     url "https://files.pythonhosted.org/packages/d5/1d/537ab090f302b838943a1b56497dd53059b9a9b46a074936470173a2e207/joblib-1.6.0.tar.gz"
     sha256 "2ccc96785b12046c08fd6d55839c12857831b54a3c1673ffadd2f04bfc4eda03"
@@ -52,7 +57,7 @@ class Cinch < Formula
     system bin/"cinch", "train", "--help"
     system bin/"cinch", "predict", "--help"
     # insize (insertsize) reads the alignments; check that cinch finds it and the libraries import
-    system libexec/"bin/python", "-c", "import sklearn, scipy, numpy, cinch.model"
+    system libexec/"bin/python", "-c", "import sklearn.decomposition, scipy, numpy, cinch.model"
     assert_match "BAM file", shell_output("#{Formula["insertsize"].opt_bin}/insize 2>&1 || true")
   end
 end
