@@ -23,6 +23,11 @@ class Cinch < Formula
     sha256 "2ccc96785b12046c08fd6d55839c12857831b54a3c1673ffadd2f04bfc4eda03"
   end
 
+  resource "narwhals" do
+    url "https://files.pythonhosted.org/packages/bd/9c/99e9985bc677f8ec846638c3ba2bc359ffa26f73bf5e598168b5dcfcd39d/narwhals-2.31.0.tar.gz"
+    sha256 "f41ade477d3e252841b2dc89b6085933f598560859fc32413f8b0dab636a8aec"
+  end
+
   resource "scikit-learn" do
     url "https://files.pythonhosted.org/packages/6a/da/b51443e5b14fa8958d7b48adf27efd7f81b6086a30531ba38b04d03d36ef/scikit_learn-1.10.0.tar.gz"
     sha256 "e69db5781da26e02a7b626538ca35738036431239ca29b45ce7c37a9bdc2c219"

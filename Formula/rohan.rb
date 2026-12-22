@@ -13,7 +13,6 @@ class Rohan < Formula
 
   uses_from_macos "zlib"
 
-
   # rohan compiles against samtools' bedidx.c and headers (libst.a), which the
   # samtools formula does not install. Keep this at the version of htslib.
   resource "samtools" do
@@ -110,7 +109,11 @@ class Rohan < Formula
     sam = ["@HD\tVN:1.6\tSO:unsorted", "@SQ\tSN:chrT\tLN:#{len}", "@RG\tID:rg1\tSM:tiny"]
     12_000.times do |n|
       start = rng.rand(len - 100)
-      source = rng.rand < 0.5 ? ref : alt
+      source = if rng.rand < 0.5
+        ref
+      else
+        alt
+      end
       seq = source[start, 100]
       read_id = n + 1
       sam << ["r#{read_id}", 0, "chrT", start + 1, 60, "100M", "*", 0, 0, seq, "I" * 100, "RG:Z:rg1"].join("\t")
